@@ -69,6 +69,7 @@ You can always configure default settings from `System Preferences > Keyboard` t
 "preferences.cursor-options.enable-mouse-support" = "Enable cursor support";
 "preferences.cursor-options.show-tracking-area" = "Show tracking area";
 
+"preferences.updates.title" = "Updates";
 "preferences.updates.check-for-updates-once-a-day" = "Check for updates once a day";
 
 "preferences.updates.already-on-latest-version.title" = "Installed version: %@";
@@ -169,11 +170,21 @@ You can always configure default settings from `System Preferences > Keyboard` t
 "general.action.relaunch" = "Relaunch";
 "general.action.customize" = "Customize";
 
+// MARK: Alerts
+"alert.title.default" = "Pock";
+"alert.message.default" = "";
+
 // MARK: Errors
+"general.unknown" = "Unknown";
+"error.title.default" = "Something went wrong";
+"error.message.cant_create_support_folders" = "Pock couldn’t create its Application Support folders.";
 "error.unknown" = "Unknown error occured.";
+"error.invalid-bundle" = "The widget bundle is invalid.\n%@";
+"error.invalid-path" = "The file path is invalid.";
 "error.cant-copy" = "File can't be copied to destination folder.\n%@";
 "error.cant-remove" = "Widget file can't be removed.\n%@";
 "error.unknown-server-error" = "Unknown";
+"error.missing-widgets-temp-folder" = "The temporary widgets folder is missing.";
 
 "error.updater.invalid-endpoint-url" = "Invalid URL.";
 "error.updater.response-error" = "Invalid response from the server: %@";

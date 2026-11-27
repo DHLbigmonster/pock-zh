@@ -1,0 +1,197 @@
+/*
+  Simplified Chinese localization for Pock
+*/
+
+// MARK: Base
+"base.website_url" = "https://pock.app";
+"base.widget" = "小组件";
+
+// MARK: General
+"general.welcome-to-pock" = "欢迎使用 Pock";
+"general.pock-widgets-manager" = "MacBook 触控栏小组件管理器";
+
+// MARK: MainBarMenu
+// General
+"menu.general" = "通用";
+"menu.about" = "关于 Pock";
+"menu.preferences" = "偏好设置…";
+// Widgets
+"menu.widgets" = "小组件";
+"menu.widgets.manage-widgets" = "管理小组件…";
+"menu.widgets.install-widget" = "安装小组件…";
+// Customisation
+"menu.customization" = "自定义";
+"menu.customization.pock" = "自定义 Pock…";
+"menu.customization.control-strip" = "自定义功能栏…";
+// Advanced
+"menu.advanced" = "高级";
+"menu.advanced.re-install-default-widgets" = "重新安装默认小组件…";
+"menu.advanced.open-widgets-folder" = "打开小组件文件夹…";
+"menu.advanced.reload_pock" = "重新载入 Pock…";
+"menu.advanced.relaunch_pock" = "重新启动 Pock…";
+"menu.advanced.reload_touchbar" = "重新载入功能栏…";
+"menu.advanced.relaunch_touchbar" = "重新启动触控栏…";
+"menu.developers" = "开发者";
+"menu.advanced.show_debug_console" = "显示调试控制台…";
+// Quit
+"menu.goodbye" = "退出";
+"menu.quit" = "退出 Pock";
+
+// MARK: Onboard Screen
+"onboard.title" = "充分利用 MacBook Pro 的触控栏";
+"onboard.body" = "Pock 内置了多种小组件，让你快速查看重要信息，并使用常用的控制项和服务。";
+"onboard.footer" = "按照触控栏上的提示安装默认小组件";
+"onboard.open-preferences" = "打开偏好设置…";
+"onboard.continue-with-default-settings" = "使用默认设置继续";
+
+// MARK: Preferences
+"preferences.window.title" = "偏好设置";
+
+"preferences.general.title" = "通用";
+"preferences.general.allow-blank-touchbar.title" = "允许触控栏留空";
+"preferences.general.allow-blank-touchbar.desc" = "启用后，只需移除所有已添加的小组件，即可完全关闭触控栏。";
+"preferences.general.launch-at-login" = "登录时启动";
+
+"preferences.layout.title" = "布局";
+
+"preferences.double-control.title" = "切换到默认触控栏";
+"preferences.double-control.desc" = "连按两次 `⌃ Control` 键，在 Pock 和系统触控栏之间切换。";
+"preferences.default-touchbar.shows" = "默认触控栏显示：";
+"preferences.default-touchbar.desc" = "为了正常运行，Pock 可能会覆盖默认触控栏设置。\n你可以随时前往“系统偏好设置 > 键盘”，按需调整默认触控栏。";
+
+"preferences.cursor-options.title" = "指针选项";
+"preferences.cursor-options.enable-mouse-support" = "启用指针支持";
+"preferences.cursor-options.show-tracking-area" = "显示跟踪区域";
+
+"preferences.updates.title" = "更新";
+"preferences.updates.check-for-updates-once-a-day" = "每天检查一次更新";
+
+"preferences.updates.already-on-latest-version.title" = "已安装版本：%@";
+"preferences.updates.already-on-latest-version.message" = "Pock 已是最新版本。";
+"preferences.updates.new-version-available.title" = "有新版本可用";
+"preferences.updates.new-version-available.message" = "要将 Pock 从版本 %@ 更新到版本 %@ 吗？";
+
+// MARK: Layout Style
+"layout-style.show-control-strip" = "显示功能栏";
+"layout-style.full-width" = "全宽显示";
+
+// MARK: Presentation Mode
+"presentation-mode.app" = "App 控制项";
+"presentation-mode.app-with-control-strip" = "App 控制项和功能栏";
+"presentation-mode.full-control-strip" = "展开的功能栏";
+"presentation-mode.function-keys" = "功能键（Fn）";
+"presentation-mode.workflows" = "工作流程";
+"presentation-mode.workflows-with-control-strip" = "工作流程和功能栏";
+"presentation-mode.spaces" = "空间";
+"presentation-mode.spaces-with-control-strip" = "空间和功能栏";
+
+// MARK: Widgets Manager
+"widgets-manager.list.title" = "小组件管理器";
+"widgets-manager.list.select-widget" = "请从列表中选择一个小组件";
+"widgets-manager.list.will-be-updated" = "即将更新“%@”小组件";
+"widgets-manager.list.did-update" = "“%@”小组件已更新。\n请重新载入 Pock 以应用更新。";
+"widgets-manager.loading-preferences" = "正在载入偏好设置…";
+"widgets-manager.list.no-preferences" = "此小组件没有可配置的选项";
+"widgets-manager.list.reset-preferences" = "恢复默认设置";
+
+// MARK: Empty Touch Bar
+"widgets.defaults.tap-to-install" = "轻点以安装默认小组件…";
+"widgets.empty.add-widgets-to-pock" = "轻点以向 Pock 添加小组件…";
+
+// MARK: Widget Install/Update
+
+"widget.install.default.title" = "安装默认小组件";
+"widget.install.default.body" = "要安装默认小组件吗？";
+
+"widget.installing.default.body" = "已处理：%d/%d";
+"widget.installed.default.success.body" = "默认小组件已成功安装！\n点按“重新启动”以重新打开 Pock，即可使用新的触控栏布局。";
+
+"widget.install.drag-here.title" = "安装新小组件";
+"widget.install.drag-here.body" = "将小组件文件拖到此窗口，或点按“选择…”选取文件。";
+"widget.install.drag-here.valid-formats" = "支持的格式：.pock、.pkarchive";
+
+"widget.remove.title" = "移除“%@”小组件";
+"widget.remove.body" = "要移除“%@”小组件吗？";
+"widget.remove.click-to-continue" = "点按“移除”以继续…";
+
+"widget.install.title" = "安装“%@”小组件";
+"widget.install.body" = "要安装“%@”小组件吗？";
+"widget.install.click-to-continue" = "点按“安装”以继续…";
+
+"widget.update.title" = "“%@”小组件有新版本可用";
+"widget.update.body" = "要从版本 %@ 更新到版本 %@ 吗？";
+"widget.update.changelog.title" = "更新日志：";
+
+"widget.removing.title" = "正在移除“%@”小组件…";
+"widget.removing.body" = "这可能需要一些时间…";
+
+"widget.installing.title" = "正在安装“%@”小组件…";
+"widget.installing.body" = "这可能需要一些时间…";
+
+"widget.downloading.title" = "正在下载“%@”小组件…";
+"widget.downloading.body" = "这可能需要一些时间…\n\n正在估算下载进度：";
+
+"widget.remove.error.title" = "无法移除小组件";
+"widget.install.error.title" = "无法安装小组件";
+
+"widget.error.title" = "出现问题…";
+"widget.error.body" = "操作过程中发生错误。\n\n%@";
+
+"widget.remove.success.title" = "小组件已成功移除";
+"widget.remove.success.body" = "“%@”小组件已完全移除。\n点按“重新启动”以重新打开 Pock。";
+
+"widget.install.success.title" = "安装成功";
+"widget.install.success.body" = "现在可以将“%@”小组件添加到触控栏。\n请重新载入 Pock，然后选择“自定义 Pock…”来添加或调整小组件。";
+
+"widget.update.success.title" = "更新完成";
+"widget.update.success.body" = "“%@”小组件已更新到最新版本。\n点按“重新启动”以重新打开 Pock。";
+
+// MARK: Actions
+"general.action.cancel" = "取消";
+"general.action.start" = "开始";
+"general.action.choose" = "选择…";
+"general.action.remove" = "移除";
+"general.action.removing" = "正在移除…";
+"general.action.install" = "安装";
+"general.action.installing" = "正在安装…";
+"general.action.later" = "稍后再说";
+"general.action.update" = "更新";
+"general.action.downloading" = "正在下载…";
+"general.action.check-for-updates" = "检查更新";
+"general.action.checking" = "正在检查…";
+"general.action.close" = "关闭";
+"general.action.reload" = "重新载入";
+"general.action.relaunch" = "重新启动";
+"general.action.customize" = "自定义";
+
+// MARK: Alerts
+"alert.title.default" = "Pock";
+"alert.message.default" = "";
+
+// MARK: Errors
+"general.unknown" = "未知";
+"error.title.default" = "出现问题";
+"error.message.cant_create_support_folders" = "Pock 无法创建应用程序支持文件夹。";
+"error.unknown" = "发生未知错误。";
+"error.invalid-bundle" = "小组件包无效。\n%@";
+"error.invalid-path" = "文件路径无效。";
+"error.cant-copy" = "无法将文件拷贝到目标文件夹。\n%@";
+"error.cant-remove" = "无法移除小组件文件。\n%@";
+"error.unknown-server-error" = "未知";
+"error.missing-widgets-temp-folder" = "找不到小组件临时文件夹。";
+
+"error.updater.invalid-endpoint-url" = "网址无效。";
+"error.updater.response-error" = "服务器返回了无效的响应：%@";
+"error.updater.parsing-error" = "响应数据无效。";
+"error.updater.invalid-core-version" = "此小组件有新版本可用，但当前的 Pock 版本不受支持。请将 Pock 更新至 %@ 或更高版本，再安装此小组件。";
+
+"error.downloader.invalid-file-url" = "在远程服务器上找不到所请求的文件。";
+"error.downloader.response-error" = "无法请求文件。服务器响应：%@";
+"error.downloader.download-error" = "无法下载所请求的文件：%@";
+"error.file-system-error" = "无法处理文件：%@\n\n请检查 App 权限后重试。";
+
+// MARK: Debug console
+"debug.console.floating-window" = "浮动窗口";
+"debug.console.show-on-launch" = "启动时显示";
+"debug.console.scroll-automatically" = "自动滚动";
+"debug.console.clear-console" = "清空控制台";

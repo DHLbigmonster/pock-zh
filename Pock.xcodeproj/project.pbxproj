@@ -19,7 +19,6 @@
 		34291B58263C7DA400768B08 /* PKWidgetCellView.xib in Resources */ = {isa = PBXBuildFile; fileRef = 34291B56263C7DA400768B08 /* PKWidgetCellView.xib */; };
 		34291B64263EDAD500768B08 /* Preferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34291B63263EDAD500768B08 /* Preferences.swift */; };
 		34291B68263EDF9800768B08 /* PreferencesViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34291B66263EDF9800768B08 /* PreferencesViewController.swift */; };
-		34291B69263EDF9800768B08 /* PreferencesViewController.xib in Resources */ = {isa = PBXBuildFile; fileRef = 34291B67263EDF9800768B08 /* PreferencesViewController.xib */; };
 		34291B6F263F4A7600768B08 /* Collections+Extensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34291B6E263F4A7500768B08 /* Collections+Extensions.swift */; };
 		34291B7126408E1D00768B08 /* WidgetsInstaller.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34291B7026408E1D00768B08 /* WidgetsInstaller.swift */; };
 		34291B74264143E400768B08 /* WidgetsInstallViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34291B72264143E400768B08 /* WidgetsInstallViewController.swift */; };
@@ -127,7 +126,6 @@
 		34291B56263C7DA400768B08 /* PKWidgetCellView.xib */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.xib; path = PKWidgetCellView.xib; sourceTree = "<group>"; };
 		34291B63263EDAD500768B08 /* Preferences.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Preferences.swift; sourceTree = "<group>"; };
 		34291B66263EDF9800768B08 /* PreferencesViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreferencesViewController.swift; sourceTree = "<group>"; };
-		34291B67263EDF9800768B08 /* PreferencesViewController.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = PreferencesViewController.xib; sourceTree = "<group>"; };
 		34291B6E263F4A7500768B08 /* Collections+Extensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Collections+Extensions.swift"; sourceTree = "<group>"; };
 		34291B7026408E1D00768B08 /* WidgetsInstaller.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetsInstaller.swift; sourceTree = "<group>"; };
 		34291B72264143E400768B08 /* WidgetsInstallViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetsInstallViewController.swift; sourceTree = "<group>"; };
@@ -180,6 +178,7 @@
 		3469C30A26B2B252005D3A3D /* pt-PT */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "pt-PT"; path = "pt-PT.lproj/Localisations.strings"; sourceTree = "<group>"; };
 		34A1A4AE25FBDAA20086500F /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localisations.strings; sourceTree = "<group>"; };
 		34A1A4B025FBDAA60086500F /* it */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = it; path = it.lproj/Localisations.strings; sourceTree = "<group>"; };
+		83F950188D8347AB996EC957 /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/Localisations.strings"; sourceTree = "<group>"; };
 		34E393DF26186F3000E0B556 /* NSMenuHeader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NSMenuHeader.swift; sourceTree = "<group>"; };
 		34E393E326186F5400E0B556 /* NSMenuHeader.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = NSMenuHeader.xib; sourceTree = "<group>"; };
 		34E78F4E264EB0FD001CBA4E /* QLPockWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = QLPockWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -329,7 +328,6 @@
 			isa = PBXGroup;
 			children = (
 				34291B66263EDF9800768B08 /* PreferencesViewController.swift */,
-				34291B67263EDF9800768B08 /* PreferencesViewController.xib */,
 			);
 			path = PreferencesViewController;
 			sourceTree = "<group>";
@@ -671,7 +669,6 @@
 				34564DB625F81E520093E5E0 /* Resources */,
 				FE26ADECFF38E70242F074EC /* [CP] Embed Pods Frameworks */,
 				34E78F5F264EB0FD001CBA4E /* Embed App Extensions */,
-				34A8BA6726CC06600070B0EC /* Close any Pock instances */,
 			);
 			buildRules = (
 			);
@@ -731,6 +728,7 @@
 				Base,
 				de,
 				"pt-PT",
+				"zh-Hans",
 			);
 			mainGroup = 34564DAF25F81E520093E5E0;
 			productRefGroup = 34564DB925F81E520093E5E0 /* Products */;
@@ -750,7 +748,6 @@
 			buildActionMask = 2147483647;
 			files = (
 				344C9A1E260674E5009AA07C /* Relaunch in Resources */,
-				34291B69263EDF9800768B08 /* PreferencesViewController.xib in Resources */,
 				340D5BA326861A67001D73F8 /* Secrets.plist in Resources */,
 				34564DBE25F81E590093E5E0 /* Assets.xcassets in Resources */,
 				34564DD925F826340093E5E0 /* NSMenuItemCustomView.xib in Resources */,
@@ -818,24 +815,6 @@
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
 			shellScript = "# Adds support for Apple Silicon brew directory\nexport PATH=\"$PATH:/opt/homebrew/bin\"\n\n# Run SwiftLint (if available)\nif which swiftlint; then\n  swiftlint\nelse\n  echo \"warning: SwiftLint not installed, download from https://github.com/realm/SwiftLint\"\nfi\n";
-		};
-		34A8BA6726CC06600070B0EC /* Close any Pock instances */ = {
-			isa = PBXShellScriptBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			inputFileListPaths = (
-			);
-			inputPaths = (
-			);
-			name = "Close any Pock instances";
-			outputFileListPaths = (
-			);
-			outputPaths = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-			shellPath = /bin/sh;
-			shellScript = "# Type a script or drag a script file from your workspace to insert its path.\necho \"Killing any Pock instances\"\nif pgrep Pock; then killall Pock; fi\ncp -fr $TARGET_BUILD_DIR/$PRODUCT_NAME.app /Applications/$PRODUCT_NAME.app\n";
 		};
 		FE26ADECFF38E70242F074EC /* [CP] Embed Pods Frameworks */ = {
 			isa = PBXShellScriptBuildPhase;
@@ -943,6 +922,7 @@
 				34A1A4B025FBDAA60086500F /* it */,
 				3469C30926B2B245005D3A3D /* de */,
 				3469C30A26B2B252005D3A3D /* pt-PT */,
+				83F950188D8347AB996EC957 /* zh-Hans */,
 			);
 			name = Localisations.strings;
 			sourceTree = "<group>";

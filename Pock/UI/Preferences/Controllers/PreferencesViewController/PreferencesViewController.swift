@@ -10,316 +10,271 @@ import AppCenterAnalytics
 
 class PreferencesViewController: NSViewController {
 
-    // MARK: UI Elements
-	@IBOutlet private weak var versionLabel: NSTextField!
-	
-	/// General
-	@IBOutlet private weak var generalTitleLabel: NSTextField!
-	@IBOutlet private weak var allowBlankTouchBarCheckbox: NSButton!
-	@IBOutlet private weak var allowBlankTouchBarDescriptionLabel: NSTextField!
-	@IBOutlet private weak var launchAtLoginCheckbox: NSButton!
-	
-	/// Layout Styles
-	@IBOutlet private weak var layoutStyleTitleLabel: NSTextField!
-	@IBOutlet private weak var layoutStyleWithControlStripButton: NSButton!
-	@IBOutlet private weak var layoutStyleWithControlStripLabel: NSTextField!
-	@IBOutlet private weak var layoutStyleFullWidthButton: NSButton!
-	@IBOutlet private weak var layoutStyleFullWidthLabel: NSTextField!
-	
-	/// Double `^ control` shortcut
-	@IBOutlet private weak var doubleControlTitleLabel: NSTextField!
-	@IBOutlet private weak var doubleControlDescriptionLabel: NSTextField!
-	@IBOutlet private weak var defaultTouchBarPresentationModeLabel: NSTextField!
-	@IBOutlet private weak var defaultTouchBarPresentationModePopUp: NSPopUpButton!
-	@IBOutlet private weak var defaultTouchBarPresentationModeDesc: NSTextField!
-	
-	/// Cursor options
-	@IBOutlet private weak var cursorOptionsTitleLabel: NSTextField!
-	@IBOutlet private weak var enableMouseSupportCheckbox: NSButton!
-	@IBOutlet private weak var showTrackingAreaCheckbox: NSButton!
-	
-	/// Update sections
-	@IBOutlet private weak var checkForUpdatesOnceADayCheckbox: NSButton!
-	@IBOutlet private weak var checkForUpdatesNowButton: NSButton!
-    @IBOutlet private weak var checkForUpdatesSpinner: NSProgressIndicator!
-	
-	// MARK: Overrides
-	
+	private static let layoutStyles: [LayoutStyle] = [.withControlStrip, .fullWidth]
+	private static let presentationModes = PresentationMode.allCases.filter { $0 != .undefined }
+
+	private let layoutStylePopUp = NSPopUpButton(frame: .zero, pullsDown: false)
+	private let defaultTouchBarPresentationModePopUp = NSPopUpButton(frame: .zero, pullsDown: false)
+	private lazy var launchAtLoginCheckbox = preferenceCheckbox("preferences.general.launch-at-login")
+	private lazy var allowBlankTouchBarCheckbox = preferenceCheckbox("preferences.general.allow-blank-touchbar.title")
+	private lazy var enableMouseSupportCheckbox = preferenceCheckbox("preferences.cursor-options.enable-mouse-support")
+	private lazy var showTrackingAreaCheckbox = preferenceCheckbox("preferences.cursor-options.show-tracking-area")
+	private lazy var checkForUpdatesOnceADayCheckbox = preferenceCheckbox("preferences.updates.check-for-updates-once-a-day")
+	private lazy var checkForUpdatesNowButton = NSButton(
+		title: "general.action.check-for-updates".localized, target: self, action: #selector(checkForUpdates(_:))
+	)
+	private let checkForUpdatesSpinner = NSProgressIndicator()
+
 	override var title: String? {
-		get {
-			return "preferences.window.title".localized
-		}
-		set {
-			view.window?.title = newValue ?? ""
-		}
+		get { "preferences.window.title".localized }
+		set { view.window?.title = newValue ?? "" }
 	}
-	
+
+	override func loadView() {
+		let size = NSSize(width: 540, height: 450)
+		let root = NSView(frame: NSRect(origin: .zero, size: size))
+		let tabs = NSTabView(frame: .zero)
+		tabs.translatesAutoresizingMaskIntoConstraints = false
+		tabs.addTabViewItem(makeGeneralTab())
+		tabs.addTabViewItem(makeAdvancedTab())
+		tabs.selectTabViewItem(at: 0)
+
+		let version = NSTextField(labelWithString: "Pock \(Updater.fullAppVersion)")
+		version.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
+		version.textColor = .secondaryLabelColor
+		version.translatesAutoresizingMaskIntoConstraints = false
+
+		root.addSubview(tabs)
+		root.addSubview(version)
+		NSLayoutConstraint.activate([
+			tabs.topAnchor.constraint(equalTo: root.topAnchor, constant: 12),
+			tabs.leadingAnchor.constraint(equalTo: root.leadingAnchor, constant: 16),
+			tabs.trailingAnchor.constraint(equalTo: root.trailingAnchor, constant: -16),
+			version.topAnchor.constraint(equalTo: tabs.bottomAnchor, constant: 8),
+			version.leadingAnchor.constraint(equalTo: tabs.leadingAnchor, constant: 4),
+			version.bottomAnchor.constraint(equalTo: root.bottomAnchor, constant: -12)
+		])
+		view = root
+		preferredContentSize = size
+	}
+
 	override func viewDidLoad() {
 		super.viewDidLoad()
-		configureUIElements()
-		localizeUIElements()
-		if AppController.shared.isVisible == false {
+		launchAtLoginCheckbox.state = Preferences[.launchAtLogin] == true ? .on : .off
+		allowBlankTouchBarCheckbox.state = Preferences[.allowBlankTouchBar] == true ? .on : .off
+		enableMouseSupportCheckbox.state = Preferences[.mouseSupportEnabled] == true ? .on : .off
+		showTrackingAreaCheckbox.state = Preferences[.showTrackingArea] == true ? .on : .off
+		showTrackingAreaCheckbox.isEnabled = enableMouseSupportCheckbox.state == .on
+		checkForUpdatesOnceADayCheckbox.state = Preferences[.checkForUpdatesOnceADay] == true ? .on : .off
+		layoutStylePopUp.selectItem(at: Self.layoutStyles.firstIndex(of: Preferences[.layoutStyle]) ?? 0)
+		let mode: PresentationMode = Preferences[.userDefinedPresentationMode]
+		defaultTouchBarPresentationModePopUp.selectItem(at: Self.presentationModes.firstIndex(
+			of: mode == .undefined ? .appWithControlStrip : mode
+		) ?? 0)
+
+		if !AppController.shared.isVisible {
 			AppController.shared.reload(shouldFetchLatestVersions: false)
 		}
 	}
-	
+
 	override func viewWillAppear() {
 		super.viewWillAppear()
 		NSApp.activate(ignoringOtherApps: true)
 	}
-	
-	override func viewDidAppear() {
-		super.viewDidAppear()
-		shouldAskToupdate { [weak self] newVersion in
-			if let self = self, let new = newVersion {
-                self.checkForUpdatesNowButton.title = "preferences.updates.new-version-available.title".localized
-                self.checkForUpdatesNowButton.bezelColor = .controlAccentColor
-                self.showUpdateAlert(for: new)
-			}
-		}
-	}
-	
+
 	override func viewWillDisappear() {
 		super.viewWillDisappear()
 		NSApp.deactivate()
 	}
-	
-	deinit {
-		Roger.debug("[Preferences][ViewController] - deinit")
+
+	// MARK: Layout
+
+	private func makeGeneralTab() -> NSTabViewItem {
+		let layoutTitle = "preferences.layout.title".localized
+		layoutStylePopUp.addItems(withTitles: Self.layoutStyles.map { $0.title })
+		layoutStylePopUp.target = self
+		layoutStylePopUp.action = #selector(didChangeLayoutStyle(_:))
+		layoutStylePopUp.setAccessibilityLabel(layoutTitle)
+
+		let widgetsButton = NSButton(title: "menu.widgets.manage-widgets".localized, target: self,
+		                             action: #selector(openWidgetsManager))
+		return makeTab("preferences.general.title", sections: [
+			[heading(layoutTitle), layoutStylePopUp, launchAtLoginCheckbox],
+			[heading("preferences.double-control.title".localized), detail("preferences.double-control.desc")],
+			[widgetsButton]
+		])
 	}
-	
-	// MARK: Configure UI Elements
-	private func configureUIElements() {
-		/// Checkboxes
-		allowBlankTouchBarCheckbox.state = Preferences[.allowBlankTouchBar] == true ? .on : .off
-		launchAtLoginCheckbox.state  = Preferences[.launchAtLogin] == true ? .on : .off
-		enableMouseSupportCheckbox.state = Preferences[.mouseSupportEnabled] == true ? .on : .off
-		showTrackingAreaCheckbox.state = Preferences[.showTrackingArea] == true ? .on : .off
-		showTrackingAreaCheckbox.isEnabled = Preferences[.mouseSupportEnabled] == true
-		checkForUpdatesOnceADayCheckbox.state = Preferences[.checkForUpdatesOnceADay] == true ? .on : .off
-        checkForUpdatesSpinner.stopAnimation(nil)
-        checkForUpdatesNowButton.bezelColor = .windowFrameColor
-		/// Layout Style
-		updateLayoutStyleUIElements()
-		/// Default Touch Bar Presentation Mode
-		updateDefaultPresentationModePopUpButton()
-		/// Build info
-		versionLabel.stringValue = Updater.fullAppVersion
+
+	private func makeAdvancedTab() -> NSTabViewItem {
+		let defaultTitle = "preferences.default-touchbar.shows".localized
+		defaultTouchBarPresentationModePopUp.addItems(withTitles: Self.presentationModes.map { $0.title })
+		defaultTouchBarPresentationModePopUp.target = self
+		defaultTouchBarPresentationModePopUp.action = #selector(didChangeDefaultTouchBarPresentationMode(_:))
+		defaultTouchBarPresentationModePopUp.setAccessibilityLabel(defaultTitle)
+
+		checkForUpdatesSpinner.style = .spinning
+		checkForUpdatesSpinner.controlSize = .small
+		checkForUpdatesSpinner.isIndeterminate = true
+		checkForUpdatesSpinner.isDisplayedWhenStopped = false
+		let updateRow = NSStackView(views: [checkForUpdatesNowButton, checkForUpdatesSpinner])
+		updateRow.orientation = .horizontal
+		updateRow.alignment = .centerY
+		NSLayoutConstraint.activate([
+			checkForUpdatesSpinner.widthAnchor.constraint(equalToConstant: 16),
+			checkForUpdatesSpinner.heightAnchor.constraint(equalToConstant: 16)
+		])
+
+		return makeTab("menu.advanced", sections: [
+			[heading(defaultTitle), defaultTouchBarPresentationModePopUp, detail("preferences.default-touchbar.desc"),
+			 allowBlankTouchBarCheckbox, detail("preferences.general.allow-blank-touchbar.desc")],
+			[heading("preferences.cursor-options.title".localized), enableMouseSupportCheckbox, showTrackingAreaCheckbox],
+			[heading("preferences.updates.title".localized), checkForUpdatesOnceADayCheckbox, updateRow]
+		])
 	}
-	
-	private func localizeUIElements() {
-		generalTitleLabel.stringValue = "preferences.general.title".localized
-		allowBlankTouchBarCheckbox.title = "preferences.general.allow-blank-touchbar.title".localized
-		allowBlankTouchBarDescriptionLabel.stringValue = "preferences.general.allow-blank-touchbar.desc".localized
-		launchAtLoginCheckbox.title = "preferences.general.launch-at-login".localized
-		
-		layoutStyleTitleLabel.stringValue = "preferences.layout.title".localized
-		
-		doubleControlTitleLabel.stringValue = "preferences.double-control.title".localized
-		doubleControlDescriptionLabel.stringValue = "preferences.double-control.desc".localized
-		defaultTouchBarPresentationModeLabel.stringValue = "preferences.default-touchbar.shows".localized
-		defaultTouchBarPresentationModeDesc.stringValue = "preferences.default-touchbar.desc".localized
-		
-		cursorOptionsTitleLabel.stringValue = "preferences.cursor-options.title".localized
-		enableMouseSupportCheckbox.title = "preferences.cursor-options.enable-mouse-support".localized
-		showTrackingAreaCheckbox.title = "preferences.cursor-options.show-tracking-area".localized
-		
-		checkForUpdatesOnceADayCheckbox.title = "preferences.updates.check-for-updates-once-a-day".localized
-		checkForUpdatesNowButton.title = "general.action.check-for-updates".localized
-	}
-	
-	private func updateDefaultPresentationModePopUpButton() {
-		let mode: PresentationMode = Preferences[.userDefinedPresentationMode]
-		defaultTouchBarPresentationModePopUp.removeAllItems()
-		defaultTouchBarPresentationModePopUp.addItems(withTitles: PresentationMode.allCases.compactMap({ $0.title }))
-		defaultTouchBarPresentationModePopUp.selectItem(withTitle: mode.title)
-	}
-	
-	private func updateLayoutStyleUIElements() {
-		func resizeButton(_ button: NSButton, minify: Bool) {
-			if let constraint = button.constraints.first(where: { $0.identifier == "layout-style.option.width" }) {
-				NSAnimationContext.runAnimationGroup { context in
-					context.duration = 0.2725
-					context.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
-					constraint.animator().constant = minify ? 140 : 280
-					button.superview?.animator().alphaValue = minify ? 0.525 : 1.0
-				}
+
+	private func makeTab(_ titleKey: String, sections: [[NSView]]) -> NSTabViewItem {
+		let tab = NSTabViewItem(identifier: titleKey)
+		tab.label = titleKey.localized
+		let content = NSView()
+		let stack = NSStackView(views: sections.flatMap { $0 })
+		stack.orientation = .vertical
+		stack.alignment = .leading
+		stack.spacing = 7
+		stack.translatesAutoresizingMaskIntoConstraints = false
+		for section in sections.dropLast() {
+			if let last = section.last {
+				stack.setCustomSpacing(18, after: last)
 			}
 		}
-		let style: LayoutStyle = Preferences[.layoutStyle]
-		switch style {
-		case .withControlStrip:
-			resizeButton(layoutStyleWithControlStripButton, minify: false)
-			resizeButton(layoutStyleFullWidthButton, minify: true)
-		case .fullWidth:
-			resizeButton(layoutStyleWithControlStripButton, minify: true)
-			resizeButton(layoutStyleFullWidthButton, minify: false)
+		content.addSubview(stack)
+		NSLayoutConstraint.activate([
+			stack.topAnchor.constraint(equalTo: content.topAnchor, constant: 14),
+			stack.leadingAnchor.constraint(equalTo: content.leadingAnchor, constant: 16),
+			stack.trailingAnchor.constraint(equalTo: content.trailingAnchor, constant: -16),
+			stack.bottomAnchor.constraint(lessThanOrEqualTo: content.bottomAnchor, constant: -14)
+		])
+		for row in stack.arrangedSubviews {
+			row.trailingAnchor.constraint(lessThanOrEqualTo: stack.trailingAnchor).isActive = true
 		}
+		tab.view = content
+		return tab
 	}
-	
+
+	private func heading(_ title: String) -> NSTextField {
+		let label = NSTextField(labelWithString: title)
+		label.font = .boldSystemFont(ofSize: NSFont.systemFontSize)
+		return label
+	}
+
+	private func detail(_ key: String) -> NSTextField {
+		let label = NSTextField(wrappingLabelWithString: key.localized)
+		label.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
+		label.textColor = .secondaryLabelColor
+		return label
+	}
+
+	private func preferenceCheckbox(_ key: String) -> NSButton {
+		NSButton(checkboxWithTitle: key.localized, target: self, action: #selector(didChangePreferencesOption(_:)))
+	}
+
 	// MARK: Actions
-	
-	@IBAction private func didChangeLayoutStyle(for button: NSButton) {
-		let style: LayoutStyle
-		switch button {
-		case layoutStyleWithControlStripButton:
-			style = .withControlStrip
-		case layoutStyleFullWidthButton:
-			style = .fullWidth
-		default:
-			return
-		}
-		guard Preferences[.layoutStyle] != style else {
-			return
-		}
+
+	@objc private func openWidgetsManager() {
+		AppController.shared.openController(WidgetsManagerViewController())
+	}
+
+	@objc private func didChangeLayoutStyle(_ button: NSPopUpButton) {
+		let index = button.indexOfSelectedItem
+		guard Self.layoutStyles.indices.contains(index) else { return }
+		let style = Self.layoutStyles[index]
+		guard Preferences[.layoutStyle] != style else { return }
 		Preferences[.layoutStyle] = style.rawValue
-		updateLayoutStyleUIElements()
-		async(after: 0.4) {
+		async {
 			NotificationCenter.default.post(name: .shouldReloadPock, object: nil)
 		}
-        // Track event
-        Analytics.trackEvent(
-            "PreferencesViewController.didChangeLayoutStyle(for:)",
-            withProperties: ["layoutStyle": style.rawValue]
-        )
+		Analytics.trackEvent("PreferencesViewController.didChangeLayoutStyle(for:)",
+		                     withProperties: ["layoutStyle": style.rawValue])
 	}
-	
-	@IBAction private func didChangeDefaultTouchBarPresentationMode(_ button: NSPopUpButton) {
-		let presentationMode = PresentationMode.allCases.without(.undefined)[defaultTouchBarPresentationModePopUp.indexOfSelectedItem]
-		if Preferences[.userDefinedPresentationMode] as PresentationMode != presentationMode {
-			Preferences[.userDefinedPresentationMode] = presentationMode.rawValue
-			if AppController.shared.pockTouchBarController?.isVisible == nil || false {
-				TouchBarHelper.setPresentationMode(to: presentationMode)
-			}
+
+	@objc private func didChangeDefaultTouchBarPresentationMode(_ button: NSPopUpButton) {
+		let index = button.indexOfSelectedItem
+		guard Self.presentationModes.indices.contains(index) else { return }
+		let mode = Self.presentationModes[index]
+		guard Preferences[.userDefinedPresentationMode] != mode else { return }
+		Preferences[.userDefinedPresentationMode] = mode.rawValue
+		if !AppController.shared.isVisible {
+			TouchBarHelper.setPresentationMode(to: mode)
 		}
 	}
-	
-	@IBAction private func didChangePreferencesOption(for button: NSButton) {
+
+	@objc private func didChangePreferencesOption(_ button: NSButton) {
 		let key: Preferences.Keys
-		var shouldReloadPock: Bool = true
 		let newValue = button.state == .on
 		switch button {
-		case allowBlankTouchBarCheckbox:
-			key = .allowBlankTouchBar
-		
-		case launchAtLoginCheckbox:
-			key = .launchAtLogin
-			shouldReloadPock = false
-		
+		case launchAtLoginCheckbox: key = .launchAtLogin
+		case allowBlankTouchBarCheckbox: key = .allowBlankTouchBar
 		case enableMouseSupportCheckbox:
 			key = .mouseSupportEnabled
 			showTrackingAreaCheckbox.isEnabled = newValue
-		
-		case showTrackingAreaCheckbox:
-			key = .showTrackingArea
-		
-		case checkForUpdatesOnceADayCheckbox:
-			key = .checkForUpdatesOnceADay
-			shouldReloadPock = false
-			
-		default:
-			return
+		case showTrackingAreaCheckbox: key = .showTrackingArea
+		case checkForUpdatesOnceADayCheckbox: key = .checkForUpdatesOnceADay
+		default: return
 		}
 		Preferences[key] = newValue
-        // Track event
-        Analytics.trackEvent(
-            "PreferencesViewController.didChangePreferencesOption(for:)",
-            withProperties: [
-                key.rawValue: newValue.description,
-                "shouldReloadPock": shouldReloadPock.description
-            ]
-        )
+		let shouldReloadPock = key != .launchAtLogin && key != .checkForUpdatesOnceADay
+		Analytics.trackEvent("PreferencesViewController.didChangePreferencesOption(for:)", withProperties: [
+			key.rawValue: newValue.description,
+			"shouldReloadPock": shouldReloadPock.description
+		])
 		if shouldReloadPock {
+			async { NotificationCenter.default.post(name: .shouldReloadPock, object: nil) }
+		}
+		if key == .checkForUpdatesOnceADay {
+			async { NotificationCenter.default.post(name: .shouldEnableAutomaticUpdates, object: nil) }
+		}
+	}
+
+	// MARK: Updates
+
+	@objc private func checkForUpdates(_ sender: NSButton) {
+		checkForUpdatesSpinner.startAnimation(nil)
+		sender.isEnabled = false
+		sender.title = "general.action.checking".localized
+		Analytics.trackEvent("PreferencesViewController.checkForUpdates(_:)")
+		AppController.shared.fetchLatestVersions { [weak self] in
 			async {
-				NotificationCenter.default.post(name: .shouldReloadPock, object: nil)
-			}
-		}
-		if button == checkForUpdatesOnceADayCheckbox {
-			async {
-				NotificationCenter.default.post(name: .shouldEnableAutomaticUpdates, object: nil)
-			}
-		}
-	}
-	
-	// MARK: Core-update stuff
-	
-	private func shouldAskToupdate(_ completion: @escaping (Version?) -> Void) {
-		AppController.shared.fetchLatestVersions { [completion] in
-			let currentVersion = Updater.fullAppVersion
-            if let core = Updater.cachedLatestReleases?.core, core.name.isGreatherThan(currentVersion) {
-				completion(core)
-			} else {
-				completion(nil)
+				guard let self = self else { return }
+				self.checkForUpdatesSpinner.stopAnimation(nil)
+				self.checkForUpdatesNowButton.title = "general.action.check-for-updates".localized
+				self.checkForUpdatesNowButton.isEnabled = true
+				let latest = Updater.cachedLatestReleases?.core
+				let newVersion = latest.flatMap { $0.name.isGreatherThan(Updater.fullAppVersion) ? $0 : nil }
+				self.showUpdateAlert(for: newVersion)
 			}
 		}
 	}
-	
-	@IBAction private func checkForUpdates(_ sender: NSButton) {
-        checkForUpdatesSpinner.startAnimation(nil)
-		checkForUpdatesNowButton.isEnabled = false
-		checkForUpdatesNowButton.title = "general.action.checking".localized
-        async(after: 1) { [weak self] in
-            self?.shouldAskToupdate { [weak self] newVersion in
-                guard let self = self else {
-                    return
-                }
-                let newVersionAvailable = newVersion != nil
-                self.checkForUpdatesNowButton.title = newVersionAvailable ? "preferences.updates.new-version-available.title".localized : "general.action.check-for-updates".localized
-                self.checkForUpdatesNowButton.bezelColor = newVersionAvailable ? .controlAccentColor : .windowFrameColor
-                self.checkForUpdatesNowButton.isEnabled = true
-                self.checkForUpdatesSpinner.stopAnimation(nil)
-                self.showUpdateAlert(for: newVersion)
-            }
-        }
-        // Track event
-        Analytics.trackEvent("PreferencesViewController.checkForUpdates(_:)")
-	}
-	
+
 	private func showUpdateAlert(for version: Version?) {
+		guard let window = view.window else { return }
 		let currentVersion = Updater.fullAppVersion
+		let alert = NSAlert()
+		alert.alertStyle = .informational
 		if let newVersion = version {
-			self.showAlert(
-				title: "preferences.updates.new-version-available.title".localized,
-				message: "preferences.updates.new-version-available.message".localized(currentVersion, newVersion.name),
-				buttons: ["general.action.update".localized, "general.action.later".localized],
-				completion: { response in
-					switch response {
-					case .alertFirstButtonReturn:
-						async {
-							AppController.shared.openWebsite(newVersion.link)
-						}
-					default:
-						return
-					}
-				}
-			)
-            // Track event
-            Analytics.trackEvent(
-                "PreferencesViewController.showUpdateAlert(for:)",
-                withProperties: ["newVersion": newVersion.name]
-            )
+			alert.messageText = "preferences.updates.new-version-available.title".localized
+			alert.informativeText = "preferences.updates.new-version-available.message".localized(currentVersion, newVersion.name)
+			alert.addButton(withTitle: "general.action.update".localized)
+			alert.addButton(withTitle: "general.action.later".localized)
+			alert.beginSheetModal(for: window) { response in
+				guard response == .alertFirstButtonReturn else { return }
+				AppController.shared.openWebsite(newVersion.link)
+			}
+			Analytics.trackEvent("PreferencesViewController.showUpdateAlert(for:)",
+			                     withProperties: ["newVersion": newVersion.name])
 		} else {
-			self.showAlert(
-				title: "preferences.updates.already-on-latest-version.title".localized(currentVersion),
-				message: "preferences.updates.already-on-latest-version.message".localized
-			)
+			alert.messageText = "preferences.updates.already-on-latest-version.title".localized(currentVersion)
+			alert.informativeText = "preferences.updates.already-on-latest-version.message".localized
+			alert.addButton(withTitle: "general.action.close".localized)
+			alert.beginSheetModal(for: window, completionHandler: nil)
 		}
 	}
-	
-	private func showAlert(title: String, message: String, buttons: [String] = [], completion: ((NSApplication.ModalResponse) -> Void)? = nil) {
-		async { [weak self] in
-			guard let window = self?.view.window else {
-				return
-			}
-			let alert = NSAlert()
-			alert.alertStyle = NSAlert.Style.informational
-			alert.messageText = title
-			alert.informativeText = message
-			for buttonTitle in buttons {
-				alert.addButton(withTitle: buttonTitle)
-			}
-			alert.beginSheetModal(for: window, completionHandler: completion)
-		}
-	}
-	
 }

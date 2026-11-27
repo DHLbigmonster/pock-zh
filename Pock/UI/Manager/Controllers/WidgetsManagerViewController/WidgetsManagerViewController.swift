@@ -158,7 +158,7 @@ extension WidgetsManagerViewController {
 			return
 		}
 		if disabledWidgets.contains(where: { $0 == widget.bundleIdentifier }) {
-			unloadPreferencesContainerWithTitle("widgets-manager.list.did-update".localized)
+			unloadPreferencesContainerWithTitle("widgets-manager.list.did-update".localized(widget.name))
 		} else {
 			unloadPreferencesContainerWithTitle("widgets-manager.loading-preferences".localized)
 			selectedPreferences = clss.init(nibName: clss.nibName, bundle: Bundle(for: clss))

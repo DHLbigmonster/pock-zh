@@ -68,6 +68,7 @@
 "preferences.cursor-options.enable-mouse-support" = "Ativar suporte do cursor";
 "preferences.cursor-options.show-tracking-area" = "Mostrar área de rastreio";
 
+"preferences.updates.title" = "Atualizações";
 "preferences.updates.check-for-updates-once-a-day" = "Verificar atualizações uma vez por dia.";
 
 "preferences.updates.already-on-latest-version.title" = "Versão instalada: %@";
