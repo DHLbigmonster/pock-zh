@@ -7,7 +7,7 @@ target 'Pock' do
   use_frameworks!
 
   # PockKit
-  pod 'PockKit', :git => 'git@github.com:pock/pockkit.git'
+  pod 'PockKit', :git => 'https://github.com/pock/pockkit.git', :commit => '335bc4c0edb4c9ad1beabe294f70cd39300dc577'
 
   # Analytics
   pod 'AppCenter/Analytics'

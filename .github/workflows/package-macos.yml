@@ -1,0 +1,42 @@
+name: Package Chinese macOS test build
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: macos-15
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Prepare dependencies
+        run: |
+          set -euo pipefail
+          plutil -create xml1 Pock/Bundle/Secrets.plist
+          pod install
+      - name: Build universal app
+        run: |
+          set -euo pipefail
+          xcodebuild -workspace Pock.xcworkspace -scheme Pock -configuration Release -destination 'generic/platform=macOS' -derivedDataPath "$RUNNER_TEMP/pock-build" ARCHS='arm64 x86_64' ONLY_ACTIVE_ARCH=NO CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= CODE_SIGN_STYLE=Manual ENABLE_USER_SCRIPT_SANDBOXING=NO build
+      - name: Validate and package
+        run: |
+          set -euo pipefail
+          app="$RUNNER_TEMP/pock-build/Build/Products/Release/Pock.app"
+          codesign --verify --deep --strict --verbose=2 "$app"
+          lipo -verify_arch x86_64 arm64 "$app/Contents/MacOS/Pock"
+          while IFS= read -r -d '' binary; do
+            if file -b "$binary" | grep -q 'Mach-O'; then lipo -verify_arch x86_64 arm64 "$binary"; fi
+          done < <(find "$app/Contents" -type f -print0)
+          stringsfile="$app/Contents/Resources/zh-Hans.lproj/Localisations.strings"
+          plutil -lint "$stringsfile"
+          test "$(/usr/libexec/PlistBuddy -c 'Print :preferences.general.title' "$stringsfile")" = '通用'
+          mkdir -p dist
+          ditto -c -k --sequesterRsrc --keepParent "$app" dist/Pock-zh-macOS-universal.zip
+          (cd dist && shasum -a 256 Pock-zh-macOS-universal.zip > SHA256SUMS.txt)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Pock-zh-tested-package
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
